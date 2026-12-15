@@ -1,0 +1,36 @@
+WinBuds — Open-Source Windows Companion App for Earbuds
+Copyright (C) 2026 WinBuds Contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+-----------------------------------------------------------------------
+THIRD-PARTY & UPSTREAM CREDITS (GPL-3.0-or-later)
+-----------------------------------------------------------------------
+
+1. QuickBuds
+   Copyright (C) 2026 spizganed
+   Source: https://github.com/spizganed/QuickBuds
+   License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+   WinBuds ports the OPPO / OnePlus / realme / DIZO and Soundcore protocol
+   drivers, feature-sync state machine, model database (models.json), and
+   Windows Winsock AF_BTH RFCOMM/SDP transport logic from QuickBuds.
+
+2. OpenSCQ30
+   Copyright (C) 2026 Kyle Scheuing
+   Source: https://github.com/Oppzippy/OpenSCQ30
+   License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
+   Soundcore protocol definitions, field tables, and presets originated in
+   OpenSCQ30 and were ported via QuickBuds.
+
+3. Trademarks Notice
+   OnePlus, OPPO, realme, DIZO, HeyMelody, Soundcore, and Anker are trademarks
+   of their respective owners. WinBuds is an independent open-source project
+   and is not affiliated with or endorsed by any of those companies.

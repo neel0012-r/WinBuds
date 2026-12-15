@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo crates
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: installer-rs
+
+      - name: Build and test .NET solution
+        shell: pwsh
+        run: |
+          dotnet test tests/WinBuds.Tests/WinBuds.Tests.csproj -p:Platform=x64 -c Release
+          dotnet build WinBuds.sln -p:Platform=x64 -c Release
+
+      - name: Test and build Rust installer (WinBudsSetup.exe)
+        shell: pwsh
+        run: |
+          cargo test --manifest-path installer-rs/Cargo.toml
+          cargo build --release --manifest-path installer-rs/Cargo.toml
+          $lenMb = [Math]::Round((Get-Item installer-rs/target/release/WinBudsSetup.exe).Length / 1MB, 2)
+          Write-Host "Built WinBudsSetup.exe size: $lenMb MB"

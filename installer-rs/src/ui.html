@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --accent: #38bdf8;
+    --accent-hover: #60ccf9;
+    --accent-pressed: #0ea5e9;
+    --card-bg: rgba(255, 255, 255, 0.052);
+    --card-border: rgba(255, 255, 255, 0.085);
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(241, 245, 249, 0.72);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  .shell {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(430px 230px at 8% -6%, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.11) 52%, transparent 78%),
+      radial-gradient(320px 200px at 96% 106%, rgba(14, 165, 233, 0.16), transparent 72%),
+      rgba(14, 19, 30, 0.78);
+  }
+
+  /* Custom WinUI 3 Fluent Titlebar */
+  .titlebar {
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 16px;
+  }
+
+  .titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    height: 100%;
+  }
+
+  .mini-logo {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    object-fit: cover;
+  }
+
+  .app-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .pill {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.45px;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.125);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 4px;
+    padding: 2px 7px;
+    line-height: 1.3;
+  }
+
+  .caption-btns {
+    display: flex;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  .cap-btn {
+    width: 46px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    transition: background-color 0.12s ease;
+  }
+
+  .cap-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cap-btn.close:hover {
+    background: #c42b1c;
+    color: #ffffff;
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    padding: 10px 26px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero-logo-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    flex-shrink: 0;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);
+  }
+
+  .hero-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-title {
+    font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+
+  .hero-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 13px 16px;
+  }
+
+  .path-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .path-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .options-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 14px 16px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: #f1f5f9;
+  }
+
+  .check-row input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .check-row input:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .check-row input:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    width: 5px;
+    height: 9px;
+    border: solid #041320;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Animated Gradient Blue Ambient Glow Progress Bar */
+  .progress-card {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px;
+  }
+
+  .progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .status-txt {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pct-txt {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #7dd3fc;
+    flex-shrink: 0;
+  }
+
+  .pct-txt.err {
+    color: #f87171;
+  }
+
+  .glow-track {
+    position: relative;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+
+  .glow-halo {
+    position: absolute;
+    left: 0;
+    height: 18px;
+    width: 0%;
+    border-radius: 9px;
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.25), rgba(56, 189, 248, 0.72), rgba(125, 211, 252, 0.88));
+    filter: blur(8px);
+    opacity: 0.7;
+    transition: width 0.2s ease-out;
+    pointer-events: none;
+  }
+
+  .track-bg {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .fill-bar {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 46%, #38bdf8 82%, #bae6fd 100%);
+    transition: width 0.2s ease-out;
+    overflow: hidden;
+  }
+
+  .shimmer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 120px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+    animation: shimmer-slide 1.25s linear infinite;
+  }
+
+  .shimmer.paused {
+    display: none;
+  }
+
+  @keyframes shimmer-slide {
+    0% { transform: translateX(-130px); }
+    100% { transform: translateX(480px); }
+  }
+
+  /* Footer */
+  .footer {
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.14);
+    border-top: 1px solid var(--card-border);
+    padding: 13px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .license-hint {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    min-width: 96px;
+    height: 33px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    transition: background-color 0.12s ease, opacity 0.12s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .btn.primary {
+    min-width: 136px;
+    border: none;
+    background: var(--accent);
+    color: #031524;
+    font-weight: 600;
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background: var(--accent-hover);
+  }
+
+  .btn.primary:active:not(:disabled) {
+    background: var(--accent-pressed);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <div class="titlebar">
+      <div class="titlebar-left" onmousedown="if (event.button === 0) window.ipc.postMessage('drag')">
+        <img class="mini-logo" src="{{LOGO_DATA_URI}}" alt="" />
+        <span class="app-label">WinBuds Setup</span>
+        <span class="pill">ONLINE INSTALLER</span>
+      </div>
+      <div class="caption-btns">
+        <button class="cap-btn" title="Minimize" onclick="window.ipc.postMessage('minimize')">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"/></svg>
+        </button>
+        <button class="cap-btn close" title="Close" onclick="window.ipc.postMessage('close')">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="1.1"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="{{LOGO_DATA_URI}}" alt="WinBuds" />
+        </div>
+        <div>
+          <div id="titleText" class="hero-title">Install WinBuds</div>
+          <div id="subText" class="hero-sub">Native Windows 11 companion for OnePlus, OPPO, realme &amp; Soundcore earbuds.</div>
+        </div>
+      </div>
+
+      <div class="card path-card">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </svg>
+        <div id="installPath" class="path-text">{{INSTALL_DIR}}</div>
+      </div>
+
+      <div id="optionsCard" class="card options-card">
+        <label class="check-row">
+          <input id="chkStartup" type="checkbox" checked />
+          <span>Start WinBuds automatically in tray on Windows sign-in</span>
+        </label>
+        <label class="check-row">
+          <input id="chkDesktop" type="checkbox" checked />
+          <span>Create Desktop shortcut</span>
+        </label>
+      </div>
+
+      <div id="progressCard" class="card progress-card">
+        <div class="progress-head">
+          <div id="statusText" class="status-txt">Preparing installation...</div>
+          <div id="pctText" class="pct-txt">0%</div>
+        </div>
+        <div class="glow-track">
+          <div id="glowHalo" class="glow-halo"></div>
+          <div class="track-bg">
+            <div id="fillBar" class="fill-bar">
+              <div id="shimmer" class="shimmer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="license-hint">Open-source (GPL-3.0-or-later) &bull; No telemetry</div>
+      <div class="actions">
+        <button id="secBtn" class="btn" onclick="window.ipc.postMessage('cancel')">Cancel</button>
+        <button id="priBtn" class="btn primary" onclick="onPrimary()">Install WinBuds</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const MODE = {{INITIAL_MODE_JSON}};
+  let state = "ready";
+
+  if (MODE.uninstall) {
+    document.getElementById("titleText").textContent = "Uninstall WinBuds";
+    document.getElementById("subText").textContent = "Remove WinBuds, background worker, startup task, and desktop shortcuts from this PC.";
+    document.getElementById("optionsCard").style.display = "none";
+    document.getElementById("priBtn").textContent = "Uninstall WinBuds";
+  } else if (MODE.autoUpdate) {
+    document.getElementById("titleText").textContent = "Updating WinBuds";
+    document.getElementById("subText").textContent = "Downloading the latest update from GitHub Releases while preserving your settings.";
+    document.getElementById("optionsCard").style.display = "none";
+    document.getElementById("progressCard").style.display = "flex";
+    document.getElementById("priBtn").disabled = true;
+    document.getElementById("secBtn").disabled = true;
+    state = "busy";
+  }
+
+  function onPrimary() {
+    if (state === "ready") {
+      startWork();
+    } else if (state === "done") {
+      window.ipc.postMessage(MODE.uninstall ? "close" : "launch");
+    }
+  }
+
+  function startWork() {
+    state = "busy";
+    document.getElementById("optionsCard").style.display = "none";
+    document.getElementById("progressCard").style.display = "flex";
+    document.getElementById("shimmer").classList.remove("paused");
+    document.getElementById("pctText").classList.remove("err");
+    document.getElementById("priBtn").disabled = true;
+    document.getElementById("secBtn").disabled = true;
+    window.ipc.postMessage(JSON.stringify({
+      action: MODE.uninstall ? "uninstall" : "install",
+      desktop: document.getElementById("chkDesktop").checked,
+      startup: document.getElementById("chkStartup").checked
+    }));
+  }
+
+  window.winbudsUpdate = function(pct, msg) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    const widthPct = clamped <= 0 ? "0%" : Math.max(4, clamped) + "%";
+    document.getElementById("statusText").textContent = msg;
+    document.getElementById("pctText").textContent = Math.round(clamped) + "%";
+    document.getElementById("fillBar").style.width = widthPct;
+    document.getElementById("glowHalo").style.width = widthPct;
+  };
+
+  window.winbudsDone = function(isUninstall) {
+    state = "done";
+    document.getElementById("shimmer").classList.add("paused");
+    document.getElementById("priBtn").disabled = false;
+    document.getElementById("priBtn").textContent = isUninstall ? "Done" : "Launch WinBuds";
+    document.getElementById("secBtn").disabled = false;
+    document.getElementById("secBtn").textContent = "Close";
+    if (isUninstall) document.getElementById("secBtn").style.display = "none";
+  };
+
+  window.winbudsError = function(msg) {
+    state = "error";
+    document.getElementById("shimmer").classList.add("paused");
+    document.getElementById("statusText").textContent = "Error: " + msg;
+    const pct = document.getElementById("pctText");
+    pct.textContent = "Failed";
+    pct.classList.add("err");
+    document.getElementById("secBtn").disabled = false;
+    document.getElementById("secBtn").textContent = "Close";
+  };
+</script>
+</body>
+</html>

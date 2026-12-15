@@ -1,0 +1,24 @@
+<Page
+    x:Class="WinBuds.UI.Pages.GesturesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" MaxWidth="780" HorizontalAlignment="Stretch">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Gestures" Style="{ThemeResource TitleTextBlockStyle}" VerticalAlignment="Center" />
+                <Button x:Name="ResetBtn" Grid.Column="1" Content="Reset defaults" Click="ResetBtn_Click" Visibility="Collapsed" />
+            </Grid>
+
+            <Border x:Name="EmptyGesturesCard" Style="{StaticResource SettingsCardStyle}">
+                <TextBlock Text="Connect earbuds that support touch or button customization." Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Border>
+
+            <StackPanel x:Name="GesturesListPanel" Spacing="10" Visibility="Collapsed" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,15 @@
+# Build & publish outputs (upload publish/ files to GitHub Releases, not source git)
+[Bb]in/
+[Oo]bj/
+[Pp]ublish/
+[Tt]est[Rr]esults/
+/installer-rs/target/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Scratch / local planning & agent state
+.superpowers/
+*.log
+*.tmp
