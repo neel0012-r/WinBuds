@@ -84,18 +84,21 @@ $WorkerOutExe = Join-Path $AppStage "WinBuds.Worker.exe"
 $smokeProc = Start-Process -FilePath $WorkerOutExe -ArgumentList "--smoke-test" -PassThru -Wait -NoNewWindow
 if ($smokeProc.ExitCode -ne 0) { throw "WinBuds.Worker.exe --smoke-test failed with exit code $($smokeProc.ExitCode)." }
 
+$cargoExe = $null
 $cargoCmd = Get-Command cargo -ErrorAction SilentlyContinue
-if (-not $cargoCmd -and (Test-Path "$env:USERPROFILE\.cargo\bin\cargo.exe")) {
-    $cargoCmd = Get-Item "$env:USERPROFILE\.cargo\bin\cargo.exe"
+if ($cargoCmd) {
+    $cargoExe = $cargoCmd.Source
+} elseif (Test-Path "$env:USERPROFILE\.cargo\bin\cargo.exe") {
+    $cargoExe = "$env:USERPROFILE\.cargo\bin\cargo.exe"
 }
 
-if ($cargoCmd) {
+if ($cargoExe) {
     Write-Host "==> Building pure Rust Dark Mica installer (installer-rs)..." -ForegroundColor Cyan
     $CargoManifest = Join-Path $Root "installer-rs\Cargo.toml"
-    & $cargoCmd.FullName test --manifest-path $CargoManifest
+    & $cargoExe test --manifest-path $CargoManifest
     if ($LASTEXITCODE -ne 0) { throw "installer-rs cargo test failed." }
 
-    & $cargoCmd.FullName build --release --manifest-path $CargoManifest
+    & $cargoExe build --release --manifest-path $CargoManifest
     if ($LASTEXITCODE -ne 0) { throw "installer-rs cargo build failed." }
 
     Copy-Item -Path (Join-Path $Root "installer-rs\target\release\WinBudsSetup.exe") -Destination $SetupExe -Force
