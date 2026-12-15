@@ -2,10 +2,8 @@ use crate::cli::SetupOptions;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-use std::ffi::OsStr;
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
-use std::os::windows::ffi::OsStrExt;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -14,13 +12,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 use winreg::RegKey;
-use windows_sys::Win32::Foundation::{
-    CloseHandle, GENERIC_READ, GENERIC_WRITE, HANDLE, INVALID_HANDLE_VALUE,
-};
+use windows_sys::Win32::Foundation::{CloseHandle, LocalFree, HANDLE};
 use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
 use windows_sys::Win32::Security::{GetTokenInformation, TokenUser, TOKEN_QUERY, TOKEN_USER};
-use windows_sys::Win32::Storage::FileSystem::{CreateFileW, WriteFile, OPEN_EXISTING};
-use windows_sys::Win32::System::Memory::LocalFree;
 use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use zip::ZipArchive;
 
@@ -225,8 +219,7 @@ fn fetch_release(repo: &str, prefer_delta: bool) -> Result<ReleasePackage, Strin
         .call()
         .map_err(|e| format!("GitHub release lookup failed: {e}"))?;
 
-    let rel: GitHubRelease = resp
-        .into_json()
+    let rel: GitHubRelease = serde_json::from_reader(resp.into_reader())
         .map_err(|e| format!("Invalid GitHub release JSON: {e}"))?;
 
     let mut map = HashMap::<String, String>::new();
@@ -464,35 +457,14 @@ fn send_worker_quit_ipc() {
         return;
     };
     let pipe_path = format!(r"\\.\pipe\WinBuds.Worker.Pipe.{sid}");
-    let wide = to_wide(&pipe_path);
-    unsafe {
-        let handle = CreateFileW(
-            wide.as_ptr(),
-            GENERIC_READ | GENERIC_WRITE,
-            0,
-            ptr::null(),
-            OPEN_EXISTING,
-            0,
-            ptr::null_mut(),
-        );
-        if handle == INVALID_HANDLE_VALUE {
-            return;
-        }
+    if let Ok(mut pipe) = OpenOptions::new().read(true).write(true).open(&pipe_path) {
         let payload = br#"{"action":"quit"}"#;
         let len_le = (payload.len() as u32).to_le_bytes();
         let mut frame = Vec::with_capacity(4 + payload.len());
         frame.extend_from_slice(&len_le);
         frame.extend_from_slice(payload);
-
-        let mut written: u32 = 0;
-        let _ = WriteFile(
-            handle,
-            frame.as_ptr() as *const _,
-            frame.len() as u32,
-            &mut written,
-            ptr::null_mut(),
-        );
-        let _ = CloseHandle(handle);
+        let _ = pipe.write_all(&frame);
+        let _ = pipe.flush();
     }
 }
 
@@ -580,10 +552,6 @@ fn paths_start_with(path: &Path, base: &Path) -> bool {
     let p = path.to_string_lossy().to_ascii_lowercase();
     let b = base.to_string_lossy().to_ascii_lowercase();
     p.starts_with(&b)
-}
-
-fn to_wide(s: &str) -> Vec<u16> {
-    OsStr::new(s).encode_wide().chain(std::iter::once(0)).collect()
 }
 
 #[cfg(test)]

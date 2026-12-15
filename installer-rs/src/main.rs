@@ -244,7 +244,7 @@ fn apply_windows11_mica(hwnd: HWND) {
         let dark: i32 = 1;
         let _ = DwmSetWindowAttribute(
             hwnd,
-            DWMWA_USE_IMMERSIVE_DARK_MODE,
+            DWMWA_USE_IMMERSIVE_DARK_MODE as u32,
             &dark as *const _ as *const _,
             std::mem::size_of::<i32>() as u32,
         );
@@ -252,7 +252,7 @@ fn apply_windows11_mica(hwnd: HWND) {
         let corner: i32 = DWMWCP_ROUND;
         let _ = DwmSetWindowAttribute(
             hwnd,
-            DWMWA_WINDOW_CORNER_PREFERENCE,
+            DWMWA_WINDOW_CORNER_PREFERENCE as u32,
             &corner as *const _ as *const _,
             std::mem::size_of::<i32>() as u32,
         );
@@ -260,7 +260,7 @@ fn apply_windows11_mica(hwnd: HWND) {
         let mica: i32 = DWMSBT_TABBEDWINDOW;
         let _ = DwmSetWindowAttribute(
             hwnd,
-            DWMWA_SYSTEMBACKDROP_TYPE,
+            DWMWA_SYSTEMBACKDROP_TYPE as u32,
             &mica as *const _ as *const _,
             std::mem::size_of::<i32>() as u32,
         );
